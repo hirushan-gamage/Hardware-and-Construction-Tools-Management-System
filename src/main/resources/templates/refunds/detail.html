@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Refund Detail</title></head>
+<body>
+<div layout:fragment="pageTitle">Refund Detail</div>
+<div layout:fragment="content">
+    <div class="card" style="max-width:700px;">
+        <div class="card-header"><h3>Refund #<span th:text="${refund.id}"></span></h3></div>
+        <p><strong>Sale:</strong> <span th:text="${refund.sale.receiptNumber}"></span></p>
+        <p><strong>Date:</strong> <span th:text="${#temporals.format(refund.refundDate, 'yyyy-MM-dd HH:mm')}"></span></p>
+        <p><strong>Reason:</strong> <span th:text="${refund.reason}"></span></p>
+        <p><strong>Processed By:</strong> <span th:text="${refund.processedBy}"></span></p>
+        <p><strong>Refund Amount:</strong> <span style="font-size:20px; font-weight:800; color:var(--danger);">Rs. <span th:text="${#numbers.formatDecimal(refund.refundAmount, 1, 2)}"></span></span></p>
+        <table class="mt-16">
+            <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+            <tbody>
+                <tr th:each="item : ${refund.items}">
+                    <td th:text="${item.productName}"></td>
+                    <td th:text="${item.quantity}"></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(item.unitPrice, 1, 2)}"></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(item.unitPrice * item.quantity, 1, 2)}"></td>
+                </tr>
+            </tbody>
+        </table>
+        <a th:href="@{/refunds}" class="btn btn-outline mt-16"><i data-lucide="arrow-left" style="width:14px; height:14px; margin-right:4px;"></i> Back to Refunds</a>
+    </div>
+</div>
+</body>
+</html>

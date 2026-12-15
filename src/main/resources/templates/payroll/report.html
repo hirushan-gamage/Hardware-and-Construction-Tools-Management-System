@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Payroll Report</title></head>
+<body>
+<div layout:fragment="pageTitle">Payroll Report</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3>Payroll Summary</h3></div>
+        <form th:action="@{/payroll/report}" method="get" class="filter-bar mb-16">
+            <label>From:</label><input type="date" name="from" th:value="${from}" class="form-control" style="max-width:180px;">
+            <label>To:</label><input type="date" name="to" th:value="${to}" class="form-control" style="max-width:180px;">
+            <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+        </form>
+        <div class="stats-grid mb-24">
+            <div class="stat-card green"><div class="stat-icon"><i data-lucide="banknote"></i></div><div class="stat-info"><h4>Total Labor Cost</h4><div class="stat-value">Rs. <span th:text="${#numbers.formatDecimal(totalLaborCost, 1, 2)}"></span></div></div></div>
+        </div>
+        <h4 class="mb-16" th:if="${breakdownByType != null}">Breakdown by Salary Type</h4>
+        <table th:if="${breakdownByType != null}">
+            <thead><tr><th>Salary Type</th><th>Total Cost</th></tr></thead>
+            <tbody><tr th:each="entry : ${breakdownByType}"><td th:text="${entry.key}"></td><td th:text="${'Rs. ' + #numbers.formatDecimal(entry.value, 1, 2)}"></td></tr></tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

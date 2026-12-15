@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Stock Report</title></head>
+<body>
+<div layout:fragment="pageTitle">Stock Report</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3>Stock Report</h3></div>
+        <div class="filter-bar mb-16">
+            <a th:href="@{/reports/stock(type='ALL')}" class="btn btn-sm" th:classappend="${type == 'ALL' ? 'btn-primary' : 'btn-outline'}">All</a>
+            <a th:href="@{/reports/stock(type='LOW')}" class="btn btn-sm" th:classappend="${type == 'LOW' ? 'btn-warning' : 'btn-outline'}">Low Stock</a>
+            <a th:href="@{/reports/stock(type='OUT')}" class="btn btn-sm" th:classappend="${type == 'OUT' ? 'btn-danger' : 'btn-outline'}">Out of Stock</a>
+        </div>
+        <p class="mb-16"><strong>Total Products:</strong> <span th:text="${totalProducts}"></span></p>
+        <table>
+            <thead><tr><th>Product ID</th><th>Name</th><th>Category</th><th>Quantity</th><th>Reorder Limit</th><th>Status</th></tr></thead>
+            <tbody>
+                <tr th:each="entry : ${products}">
+                    <td th:text="${entry.get('product').productId}"></td><td th:text="${entry.get('product').name}"></td><td th:text="${entry.get('product').category.name}"></td>
+                    <td th:text="${entry.get('product').quantity}"></td><td th:text="${entry.get('product').reorderLimit}"></td>
+                    <td><span class="badge" th:classappend="${entry.get('stockStatus') == 'IN_STOCK' ? 'badge-success' : (entry.get('stockStatus') == 'LOW_STOCK' ? 'badge-warning' : 'badge-danger')}" th:text="${entry.get('stockStatus').replaceAll('_', ' ')}"></span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

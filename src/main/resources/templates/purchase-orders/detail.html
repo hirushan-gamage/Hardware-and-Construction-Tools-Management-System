@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Purchase Order Detail</title></head>
+<body>
+<div layout:fragment="pageTitle">Purchase Order Detail</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3 th:text="${order.orderNumber}"></h3>
+            <div class="d-flex gap-8 align-center">
+                <span class="badge" th:classappend="${order.status.name() == 'RECEIVED' ? 'badge-success' : (order.status.name() == 'CANCELLED' ? 'badge-danger' : 'badge-warning')}" th:text="${order.status}"></span>
+                <span class="badge" th:classappend="${order.paymentStatus.name() == 'PAID' ? 'badge-success' : (order.paymentStatus.name() == 'PARTIAL' ? 'badge-warning' : 'badge-danger')}" th:text="${order.paymentStatus}"></span>
+            </div>
+        </div>
+        <div class="form-row mb-24">
+            <div><p><strong>Supplier:</strong> <span th:text="${order.supplier.name}"></span></p><p><strong>Order Date:</strong> <span th:text="${#temporals.format(order.orderDate, 'yyyy-MM-dd')}"></span></p></div>
+            <div><p><strong>Total:</strong> Rs. <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></span></p><p th:if="${order.receivedDate != null}"><strong>Received:</strong> <span th:text="${#temporals.format(order.receivedDate, 'yyyy-MM-dd')}"></span></p></div>
+        </div>
+        <table>
+            <thead><tr><th>Product</th><th>Ordered</th><th>Received</th><th>Unit Cost</th><th>Line Total</th></tr></thead>
+            <tbody><tr th:each="item : ${order.items}"><td th:text="${item.productName}"></td><td th:text="${item.quantityOrdered}"></td><td th:text="${item.quantityReceived}"></td><td th:text="${'Rs. ' + #numbers.formatDecimal(item.unitCost, 1, 2)}"></td><td th:text="${'Rs. ' + #numbers.formatDecimal(item.lineTotal, 1, 2)}"></td></tr></tbody>
+        </table>
+        <div class="card-header mt-24"><h3>Actions</h3></div>
+        <div class="d-flex gap-8 mt-16 wrap">
+            <div th:if="${order.status.name() == 'PENDING'}" class="d-flex gap-8">
+                <form th:action="@{/purchase-orders/{id}/receive(id=${order.id})}" method="post"><button class="btn btn-success"><i data-lucide="check-circle"></i> Mark as Received</button></form>
+                <form th:action="@{/purchase-orders/{id}/cancel(id=${order.id})}" method="post" onsubmit="return confirm('Cancel this order?');"><button class="btn btn-danger">Cancel Order</button></form>
+            </div>
+            
+            <form th:action="@{/purchase-orders/{id}/payment-status(id=${order.id})}" method="post" class="d-flex gap-8 align-center card p-16" style="background: #f8f9fa;">
+                <label>Update Payment Status:</label>
+                <select name="paymentStatus" class="form-control" style="max-width:150px;">
+                    <option value="UNPAID" th:selected="${order.paymentStatus.name() == 'UNPAID'}">Unpaid</option>
+                    <option value="PARTIAL" th:selected="${order.paymentStatus.name() == 'PARTIAL'}">Partial</option>
+                    <option value="PAID" th:selected="${order.paymentStatus.name() == 'PAID'}">Paid</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Update</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

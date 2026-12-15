@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Delivery Detail</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">Delivery Detail</div>
+    <div layout:fragment="content">
+        <a th:href="@{/deliveries}" class="btn btn-outline mt-16"><i data-lucide="arrow-left" style="width:14px; height:14px; margin-right:4px;"></i> Back</a><br><br>
+        <div class="card" style="max-width:700px;">
+            <div class="card-header">
+                <h3>Delivery #<span th:text="${delivery.id}"></span></h3>
+                <span class="badge"
+                    th:classappend="${delivery.status.name() == 'DELIVERED' ? 'badge-success' : (delivery.status.name() == 'DISPATCHED' ? 'badge-info' : 'badge-warning')}"
+                    th:text="${delivery.status}"></span>
+            </div>
+            <div class="form-row mb-16">
+                <div>
+                    <p><strong>Sale:</strong> <span th:text="${delivery.sale.receiptNumber}"></span></p>
+                    <p><strong>Address:</strong> <span th:text="${delivery.deliveryAddress}"></span></p>
+                    <p><strong>Driver:</strong> <span th:text="${delivery.deliveryPerson ?: 'N/A'}"></span></p>
+                    <p th:if="${delivery.driverPhone != null}"><strong>Driver phone:</strong> <span th:text="${delivery.driverPhone}"></span></p>
+                    <p th:if="${delivery.driverLicenseNumber != null}"><strong>License:</strong> <span th:text="${delivery.driverLicenseNumber}"></span></p>
+                    <p th:if="${delivery.driverVehiclePlate != null}"><strong>Vehicle:</strong> <span th:text="${delivery.driverVehiclePlate}"></span></p>
+                </div>
+                <div>
+                    <p><strong>Scheduled:</strong> <span th:text="${delivery.scheduledDate}"></span></p>
+                    <p th:if="${delivery.deliveredDate != null}"><strong>Delivered:</strong> <span
+                            th:text="${delivery.deliveredDate}"></span></p>
+                    <p><strong>Charge:</strong> Rs. <span
+                            th:text="${#numbers.formatDecimal(delivery.deliveryCharge, 1, 2)}"></span></p>
+                </div>
+            </div>
+            <p th:if="${delivery.distanceKm != null}"><strong>Distance:</strong> <span
+                    th:text="${delivery.distanceKm}"></span> km</p>
+            <p th:if="${delivery.weightKg != null}"><strong>Weight:</strong> <span
+                    th:text="${delivery.weightKg}"></span> kg</p>
+            <p th:if="${delivery.notes != null}"><strong>Notes:</strong> <span th:text="${delivery.notes}"></span></p>
+            <div class="d-flex gap-8 mt-24" th:if="${delivery.status.name() != 'DELIVERED'}">
+                <form th:if="${delivery.status.name() == 'PENDING'}"
+                    th:action="@{/deliveries/{id}/status(id=${delivery.id})}" method="post"><input type="hidden"
+                        name="status" value="DISPATCHED"><button class="btn btn-info">Mark Dispatched</button></form>
+                <form th:if="${delivery.status.name() == 'DISPATCHED'}"
+                    th:action="@{/deliveries/{id}/status(id=${delivery.id})}" method="post"><input type="hidden"
+                        name="status" value="DELIVERED"><button class="btn btn-success">Mark Delivered</button></form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Employee Form</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle"><span
+            th:text="${employeeDTO.id != null ? 'Edit Employee' : 'Add Employee'}"></span></div>
+    <div layout:fragment="content">
+        <div class="card" style="max-width:600px;">
+            <form th:action="${employeeDTO.id != null ? '/employees/edit/' + employeeDTO.id : '/employees/add'}"
+                th:object="${employeeDTO}" method="post">
+                <div class="form-group"><label>Full Name</label><input type="text" th:field="*{fullName}"
+                        class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''" maxlength="15">
+                    <div class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Email</label><input type="email" th:field="*{email}"
+                            class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" maxlength="50">
+                        <div class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="form-group"><label>Phone</label><input type="text" id="phone" th:field="*{phone}"
+                            class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''" placeholder="+94 XX XXX XXXX" maxlength="15">
+                        <div class="form-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+                    <div class="form-group"><label>NIC</label><input type="text" th:field="*{nic}"
+                            class="form-control" th:classappend="${#fields.hasErrors('nic')} ? 'is-invalid' : ''" placeholder="123456789V or 123456789012" maxlength="12">
+                        <div class="form-error" th:if="${#fields.hasErrors('nic')}" th:errors="*{nic}"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Salary Type</label>
+                        <select th:field="*{salaryType}" class="form-control" th:classappend="${#fields.hasErrors('salaryType')} ? 'is-invalid' : ''">
+                            <option value="">Select</option>
+                            <option value="MONTHLY">Monthly</option>
+                            <option value="DAILY">Daily</option>
+                            <option value="ON_CALL">On Call (hourly)</option>
+                            <option value="PIECE_RATE">Piece Rate</option>
+                        </select>
+                        <div class="form-error" th:if="${#fields.hasErrors('salaryType')}" th:errors="*{salaryType}">
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Base Salary (Rs.)</label><input type="number" step="500"
+                            th:field="*{baseSalary}" class="form-control" th:classappend="${#fields.hasErrors('baseSalary')} ? 'is-invalid' : ''" min="500" max="200000">
+                        <div class="form-error" th:if="${#fields.hasErrors('baseSalary')}" th:errors="*{baseSalary}">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Overtime hourly rate (Rs., optional)</label>
+                    <input type="number" step="0.01" min="0" th:field="*{overtimeHourlyRate}" class="form-control"
+                        th:classappend="${#fields.hasErrors('overtimeHourlyRate')} ? 'is-invalid' : ''" placeholder="Leave empty if no OT pay">
+                    <div class="form-error" th:if="${#fields.hasErrors('overtimeHourlyRate')}" th:errors="*{overtimeHourlyRate}"></div>
+                    <small class="form-text text-muted">Used with overtime hours on work records to calculate OT pay.</small>
+                </div>
+                <button type="submit" class="btn btn-primary"
+                    th:text="${employeeDTO.id != null ? 'Update' : 'Add Employee'}"></button>
+                <a th:href="@{/employees}" class="btn btn-outline">Cancel</a>
+            </form>
+        </div>
+        <script>
+            document.getElementById('phone').addEventListener('input', function (e) {
+                let val = e.target.value.replace(/\D/g, ''); 
+                if (val.startsWith('94')) {
+                    val = val.substring(2);
+                }
+                
+                let formatted = '+94';
+                if (val.length > 0) {
+                    formatted += ' ' + val.substring(0, 2);
+                }
+                if (val.length > 2) {
+                    formatted += ' ' + val.substring(2, 5);
+                }
+                if (val.length > 5) {
+                    formatted += ' ' + val.substring(5, 9);
+                }
+                e.target.value = formatted;
+            });
+            
+            // Initial format if editing
+            window.addEventListener('load', () => {
+                const phoneInput = document.getElementById('phone');
+                if (phoneInput.value && !phoneInput.value.includes(' ')) {
+                    phoneInput.dispatchEvent(new Event('input'));
+                }
+            });
+        </script>
+    </div>
+</body>
+
+</html>

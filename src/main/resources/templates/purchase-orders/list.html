@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Purchase Orders</title></head>
+<body>
+<div layout:fragment="pageTitle">Purchase Orders</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3>Purchase Orders</h3><a th:href="@{/purchase-orders/new}" class="btn btn-primary btn-sm">+ New Order</a></div>
+        <div class="filter-bar">
+            <a th:href="@{/purchase-orders}" class="btn btn-outline btn-sm">All</a>
+            <a th:href="@{/purchase-orders(status='PENDING')}" class="btn btn-sm" th:classappend="${selectedStatus != null && selectedStatus.name() == 'PENDING' ? 'btn-warning' : 'btn-outline'}">Pending</a>
+            <a th:href="@{/purchase-orders(status='RECEIVED')}" class="btn btn-sm" th:classappend="${selectedStatus != null && selectedStatus.name() == 'RECEIVED' ? 'btn-success' : 'btn-outline'}">Received</a>
+            <a th:href="@{/purchase-orders(status='CANCELLED')}" class="btn btn-sm" th:classappend="${selectedStatus != null && selectedStatus.name() == 'CANCELLED' ? 'btn-danger' : 'btn-outline'}">Cancelled</a>
+        </div>
+        <table>
+            <thead><tr><th>Order #</th><th>Supplier</th><th>Date</th><th>Status</th><th>Payment</th><th>Total</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.orderNumber}"></td>
+                    <td th:text="${order.supplier.name}"></td>
+                    <td th:text="${#temporals.format(order.orderDate, 'yyyy-MM-dd')}"></td>
+                    <td><span class="badge" th:classappend="${order.status.name() == 'RECEIVED' ? 'badge-success' : (order.status.name() == 'CANCELLED' ? 'badge-danger' : 'badge-warning')}" th:text="${order.status}"></span></td>
+                    <td>
+                        <span class="badge" th:classappend="${order.paymentStatus.name() == 'PAID' ? 'badge-success' : (order.paymentStatus.name() == 'PARTIAL' ? 'badge-warning' : 'badge-danger')}" th:text="${order.paymentStatus}"></span>
+                    </td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(order.totalAmount, 1, 2)}"></td>
+                    <td><a th:href="@{/purchase-orders/{id}(id=${order.id})}" class="btn btn-primary btn-sm">View</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

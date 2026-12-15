@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>New Purchase Order</title></head>
+<body>
+<div layout:fragment="pageTitle">New Purchase Order</div>
+<div layout:fragment="content">
+    <div class="card" style="max-width:900px;">
+        <form th:action="@{/purchase-orders/new}" th:object="${purchaseOrderDTO}" method="post">
+            <div th:if="${#fields.hasErrors('global')}" class="alert alert-danger">
+                <p th:each="err : ${#fields.errors('global')}" th:text="${err}"></p>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Supplier</label>
+                    <select th:field="*{supplierId}" id="supplierSelect" class="form-control" th:classappend="${#fields.hasErrors('supplierId')} ? 'is-invalid' : ''" required>
+                        <option value="">Select Supplier</option>
+                        <option th:each="sup : ${suppliers}" th:value="${sup.id}" th:text="${sup.name}"></option>
+                    </select>
+                    <div class="form-error" th:if="${#fields.hasErrors('supplierId')}" th:errors="*{supplierId}"></div>
+                </div>
+                <div class="form-group"><label>Notes</label><input type="text" th:field="*{notes}" class="form-control" th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid' : ''" placeholder="Optional notes"><div class="form-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></div></div>
+            </div>
+            <h4 class="mb-16">Order Items</h4>
+            <div id="itemsContainer">
+                <div class="form-row-3 mb-8" th:each="product, stat : ${products}" th:if="${stat.index < 5}">
+                    <div class="form-group"><label th:if="${stat.index == 0}">Product</label>
+                        <select th:name="${'items[' + stat.index + '].productId'}" class="form-control product-select">
+                            <option value="">Select Product</option>
+                            <option th:each="p : ${products}" th:value="${p.id}" 
+                                    th:text="${p.name + ' (' + p.productId + ')'}"
+                                    th:attr="data-supplier-id=${p.supplier != null ? p.supplier.id : ''}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label th:if="${stat.index == 0}">Quantity</label><input type="number" th:name="${'items[' + stat.index + '].quantityOrdered'}" class="form-control" min="1" placeholder="0"></div>
+                    <div class="form-group"><label th:if="${stat.index == 0}">Unit Cost</label><input type="number" step="0.01" min="0" th:name="${'items[' + stat.index + '].unitCost'}" class="form-control" placeholder="Cost price"></div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-16">Create Order</button>
+            <a th:href="@{/purchase-orders}" class="btn btn-outline">Cancel</a>
+        </form>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const supplierSelect = document.getElementById('supplierSelect');
+            const productSelects = document.querySelectorAll('.product-select');
+
+            function filterProducts() {
+                const selectedSupplierId = supplierSelect.value;
+                
+                productSelects.forEach(select => {
+                    const options = select.querySelectorAll('option');
+                    let currentValIsValid = false;
+
+                    options.forEach(option => {
+                        if (option.value === "") {
+                            option.hidden = false;
+                            option.disabled = false;
+                        } else {
+                            const supplierId = option.getAttribute('data-supplier-id');
+                            if (selectedSupplierId === "" || supplierId === selectedSupplierId) {
+                                option.hidden = false;
+                                option.disabled = false;
+                                if (select.value === option.value) currentValIsValid = true;
+                            } else {
+                                option.hidden = true;
+                                option.disabled = true;
+                                if (select.value === option.value) option.selected = false;
+                            }
+                        }
+                    });
+
+                    if (!currentValIsValid && select.value !== "") {
+                        select.value = "";
+                    }
+                });
+            }
+
+            supplierSelect.addEventListener('change', filterProducts);
+            
+            // Run initially in case of validation errors returning selected supplier
+            if (supplierSelect.value) {
+                filterProducts();
+            }
+        });
+    </script>
+</div>
+</body>
+</html>

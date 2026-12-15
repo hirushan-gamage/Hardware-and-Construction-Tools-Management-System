@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Deliveries</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">Deliveries</div>
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3>Deliveries</h3>
+            </div>
+            <div class="filter-bar">
+                <a th:href="@{/deliveries}" class="btn btn-outline btn-sm">All</a>
+                <a th:href="@{/deliveries(status='PENDING')}" class="btn btn-sm"
+                    th:classappend="${selectedStatus != null && selectedStatus.name() == 'PENDING' ? 'btn-warning' : 'btn-outline'}">Pending</a>
+                <a th:href="@{/deliveries(status='DISPATCHED')}" class="btn btn-sm"
+                    th:classappend="${selectedStatus != null && selectedStatus.name() == 'DISPATCHED' ? 'btn-info' : 'btn-outline'}">Dispatched</a>
+                <a th:href="@{/deliveries(status='DELIVERED')}" class="btn btn-sm"
+                    th:classappend="${selectedStatus != null && selectedStatus.name() == 'DELIVERED' ? 'btn-success' : 'btn-outline'}">Delivered</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sale</th>
+                        <th>Address</th>
+                        <th>Delivery Person</th>
+                        <th>Scheduled</th>
+                        <th>Status</th>
+                        <th>Charge</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="del : ${deliveries}">
+                        <td th:text="${del.id}"></td>
+                        <td th:text="${del.sale.receiptNumber}"></td>
+                        <td th:text="${del.deliveryAddress}"></td>
+                        <td th:text="${del.deliveryPerson}"></td>
+                        <td th:text="${del.scheduledDate}"></td>
+                        <td><span class="badge"
+                                th:classappend="${del.status.name() == 'DELIVERED' ? 'badge-success' : (del.status.name() == 'DISPATCHED' ? 'badge-info' : 'badge-warning')}"
+                                th:text="${del.status}"></span></td>
+                        <td th:text="${'Rs. ' + #numbers.formatDecimal(del.deliveryCharge, 1, 2)}"></td>
+                        <td><a th:href="@{/deliveries/{id}(id=${del.id})}" class="btn btn-primary btn-sm">View</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

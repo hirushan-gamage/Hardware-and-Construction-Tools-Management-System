@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Low stock reorder</title></head>
+<body>
+<div layout:fragment="pageTitle">Low stock &amp; supplier reorder</div>
+<div layout:fragment="content">
+    <div class="mb-16">
+        <a th:href="@{/suppliers}" class="btn btn-outline btn-sm">← Back to supplier registry</a>
+    </div>
+    <p class="mb-16" style="color:var(--text-light);">Suppliers are listed only when they have at least one product at or below its reorder level. Send an email to request replenishment.</p>
+    <div th:if="${supplierLowStock.isEmpty()}" class="alert alert-info">No low-stock items are currently linked to a supplier.</div>
+    <div th:each="entry : ${supplierLowStock}" class="card mb-16">
+        <div class="card-header d-flex justify-between align-center flex-wrap gap-8">
+            <div>
+                <h3 th:text="${entry.key.name}"></h3>
+                <small th:text="${entry.key.email ?: 'No email on file'}"></small>
+            </div>
+            <form th:action="@{/suppliers/reorder/{id}/email(id=${entry.key.id})}" method="post" th:if="${entry.key.email != null && !entry.key.email.isBlank()}">
+                <button type="submit" class="btn btn-primary btn-sm">Email reorder request</button>
+            </form>
+            <span class="badge badge-warning" th:if="${entry.key.email == null || entry.key.email.isBlank()}">Add supplier email to send</span>
+        </div>
+        <table>
+            <thead><tr><th>SKU</th><th>Product</th><th>Qty</th><th>Reorder at</th></tr></thead>
+            <tbody>
+                <tr th:each="p : ${entry.value}">
+                    <td th:text="${p.productId}"></td>
+                    <td th:text="${p.name}"></td>
+                    <td th:text="${p.quantity}"></td>
+                    <td th:text="${p.reorderLimit}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

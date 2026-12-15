@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Supplier Report</title></head>
+<body>
+<div layout:fragment="pageTitle">Supplier Report</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3>Supplier Report</h3></div>
+        <form th:action="@{/reports/supplier}" method="get" class="filter-bar mb-16">
+            <select name="supplierId" class="form-control" style="max-width:250px;">
+                <option value="">All Suppliers</option>
+                <option th:each="sup : ${suppliers}" th:value="${sup.id}" th:text="${sup.name}" th:selected="${sup.id == selectedSupplierId}"></option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        </form>
+        <div th:if="${supplier != null}" class="mb-24">
+            <h4 th:text="${supplier.name}"></h4>
+            <p><strong>Contact:</strong> <span th:text="${supplier.contactPerson}"></span> | <strong>Phone:</strong> <span th:text="${supplier.phone}"></span></p>
+        </div>
+        <div th:if="${supplier == null}" class="mb-24">
+            <h4>All Suppliers Summary</h4>
+            <p><strong>Total Suppliers:</strong> <span th:text="${#lists.size(suppliers)}"></span> | <strong>Total Orders:</strong> <span th:text="${#lists.size(purchaseOrders)}"></span></p>
+            <p><strong>Grand Total Purchased:</strong> <span style="font-weight: 800; color: var(--primary); font-size: 1.1rem;" th:text="${'Rs. ' + #numbers.formatDecimal(totalPurchased, 1, 2)}"></span></p>
+        </div>
+        <table th:if="${purchaseOrders != null}">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Materials</th>
+                    <th>Status</th>
+                    <th>Payment Status</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="po : ${purchaseOrders}">
+                    <td th:text="${po.orderNumber}"></td>
+                    <td th:text="${#temporals.format(po.orderDate, 'yyyy-MM-dd')}"></td>
+                    <td>
+                        <div th:each="item : ${po.items}" style="font-size: 0.85rem; margin-bottom: 2px;">
+                            <span th:text="${item.productName}"></span> 
+                            <span style="color:var(--text-light)">(x<span th:text="${item.quantityOrdered}"></span>)</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${po.status.name() == 'RECEIVED' ? 'badge-success' : (po.status.name() == 'CANCELLED' ? 'badge-danger' : 'badge-warning')}" th:text="${po.status}"></span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${po.paymentStatus.name() == 'PAID' ? 'badge-success' : 'badge-warning'}" th:text="${po.paymentStatus}"></span>
+                    </td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(po.totalAmount, 1, 2)}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

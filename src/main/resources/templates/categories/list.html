@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Categories</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">Category Management</div>
+    <div layout:fragment="content">
+        <!-- Search and Add Header -->
+        <div class="filter-bar">
+            <form th:action="@{/categories}" method="get" class="d-flex gap-8" style="flex: 1;">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                    placeholder="Search categories..." style="max-width: 400px;">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a th:if="${keyword != null and !keyword.isEmpty()}" th:href="@{/categories}" class="btn btn-outline">Clear</a>
+            </form>
+            <a th:href="@{/categories/add}" class="btn btn-primary">+ Add New Category</a>
+        </div>
+
+
+        <!-- Category Card Grid -->
+        <div class="category-grid">
+            <div th:each="cat : ${categories}" class="category-card">
+                <div class="category-name" th:text="${cat.name}">Category Name</div>
+                
+                <div class="category-products">
+                    <h4>
+                        Products
+                        <span class="badge badge-primary" th:text="${cat.products.size()} + ' total'">0 total</span>
+                    </h4>
+                    <div class="product-chips">
+                        <span th:each="prod, iter : ${cat.products}" th:if="${iter.index < 5}" 
+                              class="product-chip" th:text="${prod.name}">Product</span>
+                        <span th:if="${cat.products.size() > 5}" class="product-chip" 
+                              th:text="'+' + (${cat.products.size()} - 5) + ' more'">+X more</span>
+                        <span th:if="${cat.products.empty}" class="text-light" style="font-size: 12px; font-style: italic;">No products in this category</span>
+                    </div>
+                </div>
+
+                <div class="category-description" th:text="${cat.description != null and !cat.description.isEmpty() ? cat.description : 'No description provided.'}">
+                    Category description goes here...
+                </div>
+
+                <div class="category-actions">
+                    <a th:href="@{/categories/edit/{id}(id=${cat.id})}" class="btn btn-outline btn-sm" style="flex: 1; justify-content: center;">Edit</a>
+                    <form th:action="@{/categories/delete/{id}(id=${cat.id})}" method="post" style="flex: 1;" onsubmit="return confirm('Note: Deletion will fail if category contains products. Continue?')">
+                        <button type="submit" class="btn btn-danger btn-sm" style="width: 100%; justify-content: center;">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${categories.empty}" class="card text-center" style="padding: 60px;">
+            <p class="text-light">No categories found matching your search.</p>
+            <a th:if="${keyword != null}" th:href="@{/categories}" class="btn btn-outline mt-16" style="display: inline-flex;">View All Categories</a>
+            <a th:if="${keyword == null or keyword.isEmpty()}" th:href="@{/categories/add}" class="btn btn-primary mt-16" style="display: inline-flex;">Create Your First Category</a>
+        </div>
+    </div>
+</body>
+
+</html>

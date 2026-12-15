@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Point of Sale</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">Point of Sale</div>
+    <div layout:fragment="content">
+        <div class="pos-layout">
+            <div class="pos-products">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Products</h3>
+                    </div>
+                    <div class="product-grid" style="grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));">
+                        <div th:each="product : ${products}" class="pos-product-card">
+                            <div class="name" th:text="${product.name}"></div>
+                            <div class="price">Rs. <span
+                                    th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 2)}"></span></div>
+                            <div class="stock" th:text="'Stock: ' + ${product.quantity}"></div>
+                            <form th:action="@{/pos/cart/add}" method="post" style="margin-top:8px;">
+                                <input type="hidden" name="productId" th:value="${product.id}">
+                                <input type="number" name="quantity" value="1" min="1" th:max="${product.quantity}"
+                                    class="form-control" style="margin-bottom:6px; text-align:center; padding:4px;">
+                                <button type="submit" class="btn btn-primary btn-sm"
+                                    style="width:100%; justify-content:center;">Add</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="cart-panel">
+                <div class="cart-header">
+                    <h3><i data-lucide="shopping-cart" style="vertical-align:bottom; margin-right:4px;"></i> Cart (<span th:text="${cartItemCount}">0</span> items)</h3>
+                </div>
+                <div class="cart-items">
+                    <div th:if="${cart.isEmpty()}" class="text-center" style="padding:40px 0; color:var(--text-light);">
+                        <p>Cart is empty</p>
+                    </div>
+                    <div th:each="entry : ${cart}" class="cart-item">
+                        <div>
+                            <strong th:text="${entry.value.productName}"></strong>
+                            <div style="font-size:12px; color:var(--text-light);">
+                                <span th:text="${entry.value.quantity}"></span> × Rs. <span
+                                    th:text="${#numbers.formatDecimal(entry.value.unitPrice, 1, 2)}"></span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-center gap-8">
+                            <span style="font-weight:700;">Rs. <span
+                                    th:text="${#numbers.formatDecimal(entry.value.lineTotal, 1, 2)}"></span></span>
+                            <form th:action="@{/pos/cart/remove/{id}(id=${entry.key})}" method="post"
+                                style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding:2px 8px;"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="cart-footer" th:if="${!cart.isEmpty()}">
+                    <div class="cart-total">Total: Rs. <span
+                            th:text="${#numbers.formatDecimal(cartTotal, 1, 2)}"></span></div>
+                    <form th:action="@{/pos/checkout}" th:object="${checkoutDTO}" method="post">
+                        <div class="form-group">
+                            <label>Discount %</label>
+                            <input type="number" step="0.01" min="0" max="100" th:field="*{discountPercent}"
+                                class="form-control" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" th:field="*{customerName}" class="form-control"
+                                th:classappend="${#fields.hasErrors('customerName')} ? 'is-invalid' : ''"
+                                placeholder="Resident Name" maxlength="15">
+                            <div class="form-error" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Email</label>
+                            <input type="email" th:field="*{customerEmail}" class="form-control"
+                                th:classappend="${#fields.hasErrors('customerEmail')} ? 'is-invalid' : ''"
+                                placeholder="customer@email.com">
+                            <div class="form-error" th:if="${#fields.hasErrors('customerEmail')}" th:errors="*{customerEmail}"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Amount paid (Rs.)</label>
+                            <input type="number" step="0.01" min="0.01" th:field="*{amountPaid}" class="form-control"
+                                th:classappend="${#fields.hasErrors('amountPaid')} ? 'is-invalid' : ''"
+                                placeholder="Cash tendered">
+                            <div class="form-error" th:if="${#fields.hasErrors('amountPaid')}" th:errors="*{amountPaid}"></div>
+                            <small class="form-text text-muted">Must be at least the cart total after discount.</small>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg"
+                            style="width:100%; justify-content:center;">Checkout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

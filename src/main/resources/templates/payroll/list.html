@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Payroll</title></head>
+<body>
+<div layout:fragment="pageTitle">Payroll</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3>Employee Payroll</h3></div>
+        <form th:action="@{/payroll}" method="get" class="filter-bar mb-16">
+            <label>From:</label><input type="date" name="from" th:value="${from}" class="form-control" style="max-width:180px;">
+            <label>To:</label><input type="date" name="to" th:value="${to}" class="form-control" style="max-width:180px;">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        </form>
+        <table>
+            <thead><tr><th>Employee</th><th>Salary Type</th><th>Base Rate</th><th>Outstanding Payable</th><th>Payment Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="entry : ${employees}">
+                    <td th:text="${entry.get('employee').fullName}"></td>
+                    <td><span class="badge badge-info" th:text="${entry.get('employee').salaryType}"></span></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(entry.get('employee').baseSalary, 1, 2)}"></td>
+                    <td style="font-weight:700;" th:text="${'Rs. ' + #numbers.formatDecimal(entry.get('salary'), 1, 2)}"></td>
+                    <td>
+                        <span th:if="${entry.get('employee').salaryType.name() == 'MONTHLY' and entry.get('alreadyPaid')}" class="badge badge-success">Paid</span>
+                        <span th:if="${entry.get('employee').salaryType.name() == 'MONTHLY' and !entry.get('alreadyPaid')}" class="badge badge-warning">Pending</span>
+                        <span th:if="${entry.get('employee').salaryType.name() != 'MONTHLY' and entry.get('hasPaymentsThisMonth') and entry.get('canPay')}" class="badge badge-info">Partially Paid</span>
+                        <span th:if="${entry.get('employee').salaryType.name() != 'MONTHLY' and !entry.get('hasPaymentsThisMonth') and entry.get('canPay')}" class="badge badge-warning">Pending</span>
+                        <span th:if="${entry.get('employee').salaryType.name() != 'MONTHLY' and !entry.get('canPay')}" class="badge badge-success">Paid</span>
+                    </td>
+                    <td class="d-flex gap-8">
+                        <a th:href="@{/payroll/{id}(id=${entry.get('employee').id}, from=${from}, to=${to})}" class="btn btn-info btn-sm">Detail</a>
+                        <a th:href="@{/payroll/{id}/pdf(id=${entry.get('employee').id}, from=${from}, to=${to})}" class="btn btn-primary btn-sm"><i data-lucide="file-text" style="width:14px; height:14px;"></i> Payslip</a>
+                        <a th:if="${!entry.get('alreadyPaid') and entry.get('canPay') and entry.get('employee').salaryType.name() != 'DAILY'}"
+                           th:href="@{/payroll/{id}/pay(id=${entry.get('employee').id}, paymentMonth=${#temporals.format(from, 'yyyy-MM')})}"
+                           class="btn btn-success btn-sm"><i data-lucide="credit-card" style="width:14px; height:14px;"></i> Pay</a>
+                        <a th:if="${entry.get('canPay') and entry.get('employee').salaryType.name() == 'DAILY'}"
+                           th:href="@{/payroll/{id}/pay(id=${entry.get('employee').id}, payrollDay=${to})}"
+                           class="btn btn-success btn-sm"><i data-lucide="credit-card" style="width:14px; height:14px;"></i> Pay day</a>
+                        <span th:if="${entry.get('employee').salaryType.name() == 'MONTHLY' and entry.get('alreadyPaid')}" class="text-muted">Already Paid</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="text-right mt-16" style="font-size:18px; font-weight:700;">Total Outstanding (this period): Rs. <span th:text="${#numbers.formatDecimal(totalLaborCost, 1, 2)}"></span></div>
+        <div class="text-right mt-8" style="font-size:13px; color:var(--text-muted);">For salary disbursements actually paid, see the <a th:href="@{/reports/payroll(reportType='PAID')}">Payroll Report</a>.</div>
+    </div>
+</div>
+</body>
+</html>

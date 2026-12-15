@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Employees</title></head>
+<body>
+<div layout:fragment="pageTitle">Employees</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3>Employees</h3><a th:href="@{/employees/add}" class="btn btn-primary btn-sm">+ Add Employee</a></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>NIC</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Salary Type</th>
+                    <th>Base Salary</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="emp : ${employees}">
+                    <td class="font-bold" th:text="${emp.fullName}"></td>
+                    <td><span class="text-mono nic-pill" th:text="${emp.nic}"></span></td>
+                    <td th:text="${emp.email}"></td>
+                    <td th:text="${emp.phone}"></td>
+                    <td><span class="badge badge-info" th:text="${emp.salaryType}"></span></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(emp.baseSalary, 1, 2)}"></td>
+                    <td>
+                        <span th:if="${emp.active}" class="badge badge-success">Active</span>
+                        <span th:unless="${emp.active}" class="badge badge-danger">Inactive</span>
+                    </td>
+                    <td>
+                        <div class="actions-cell justify-end">
+                            <a th:href="@{/employees/edit/{id}(id=${emp.id})}" class="btn icon-btn btn-primary" title="Edit">
+                                <i data-lucide="edit"></i>
+                            </a>
+                            <a th:href="@{/employees/{id}/work-records(id=${emp.id})}" class="btn icon-btn btn-info" title="Work Records">
+                                <i data-lucide="clipboard-list"></i>
+                            </a>
+                            <form th:if="${emp.active}" th:action="@{/employees/delete/{id}(id=${emp.id})}" method="post" onsubmit="return confirm('Deactivate employee?');" style="display:inline;">
+                                <button type="submit" class="btn icon-btn btn-danger" title="Deactivate">
+                                    <i data-lucide="user-x"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

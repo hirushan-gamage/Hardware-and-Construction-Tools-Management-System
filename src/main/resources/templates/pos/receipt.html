@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Receipt</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">Sales Receipt</div>
+    <div layout:fragment="content">
+        <div class="receipt">
+            <div class="receipt-header">
+                <h2>Hardware &amp; Construction Tools</h2>
+                <p style="margin-top:8px; font-size:13px; color:var(--text-light);">SALES RECEIPT</p>
+            </div>
+            <div style="margin-bottom:16px;">
+                <p><strong>Receipt #:</strong> <span th:text="${sale.receiptNumber}"></span></p>
+                <p><strong>Date:</strong> <span
+                        th:text="${#temporals.format(sale.saleDate, 'yyyy-MM-dd HH:mm')}"></span></p>
+                <p><strong>Staff:</strong> <span th:text="${sale.staffUsername}"></span></p>
+                <p th:if="${sale.customerEmail != null}"><strong>Customer:</strong> <span
+                        th:text="${sale.customerEmail}"></span></p>
+            </div>
+            <table style="margin-bottom:16px;">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th class="text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${sale.items}">
+                        <td th:text="${item.productName}"></td>
+                        <td th:text="${item.quantity}"></td>
+                        <td th:text="${'Rs. ' + #numbers.formatDecimal(item.unitPrice, 1, 2)}"></td>
+                        <td class="text-right" th:text="${'Rs. ' + #numbers.formatDecimal(item.lineTotal, 1, 2)}"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="border-top:2px dashed var(--border); padding-top:12px;">
+                <p class="text-right"><strong>Subtotal:</strong> Rs. <span
+                        th:text="${#numbers.formatDecimal(sale.subtotal, 1, 2)}"></span></p>
+                <p class="text-right"><strong>Discount:</strong> <span th:text="${sale.discountPercent}"></span>%</p>
+                <p class="text-right" style="font-size:20px; font-weight:800; color:var(--primary);">
+                    <strong>Total due:</strong> Rs. <span
+                        th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 2)}"></span></p>
+                <p class="text-right" th:if="${sale.amountPaid != null}">
+                    <strong>Amount paid:</strong> Rs. <span
+                        th:text="${#numbers.formatDecimal(sale.amountPaid, 1, 2)}"></span></p>
+                <p class="text-right" th:if="${sale.amountPaid != null}" style="font-size:18px; font-weight:700;">
+                    <strong>Change:</strong> Rs. <span
+                        th:text="${#numbers.formatDecimal(sale.changeGiven, 1, 2)}"></span></p>
+            </div>
+            <div class="receipt-footer">
+                <p>Thank you for your purchase!</p>
+            </div>
+            <div class="no-print mt-24 d-flex justify-center gap-16">
+                <a th:href="@{/pos/receipt/{rn}/pdf(rn=${sale.receiptNumber})}" class="btn btn-primary"><i data-lucide="file-text" style="width:16px; height:16px; margin-right:8px;"></i> Download PDF</a>
+                <button onclick="window.print()" class="btn btn-outline"><i data-lucide="printer" style="width:16px; height:16px; margin-right:8px;"></i> Print Receipt</button>
+                <a th:href="@{/deliveries/new/{saleId}(saleId=${sale.id})}" class="btn btn-info">Local Delivery</a>
+                <a th:href="@{/pos}" class="btn btn-outline">New Sale</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

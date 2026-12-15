@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>Error</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-code" th:text="${status ?: '500'}">500</div>
+        <div class="error-message" th:text="${error ?: 'Something went wrong'}">Something went wrong</div>
+        <p th:text="${message}"></p>
+        <a href="/dashboard" class="btn btn-primary btn-lg mt-24">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

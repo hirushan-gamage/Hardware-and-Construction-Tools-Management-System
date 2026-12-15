@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Category Form</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">[[${category.id != null ? 'Edit Category' : 'New Category'}]]</div>
+    <div layout:fragment="content">
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <form th:action="${category.id != null ? '/categories/edit/' + category.id : '/categories/add'}"
+                th:object="${category}" method="post">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" th:field="*{name}" class="form-control"
+                        th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"                         placeholder="e.g. Hand Tools"
+                        maxlength="30">
+                    <div class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                <div class="form-group">
+                    <label>SKU prefix (optional)</label>
+                    <input type="text" th:field="*{skuPrefix}" class="form-control"
+                        th:classappend="${#fields.hasErrors('skuPrefix')} ? 'is-invalid' : ''"
+                        placeholder="e.g. TOOL — used in auto SKUs like TOOL-0001" maxlength="10">
+                    <div class="form-error" th:if="${#fields.hasErrors('skuPrefix')}" th:errors="*{skuPrefix}"></div>
+                    <small class="form-text text-muted">2–10 letters or digits; stored uppercase. If empty, a prefix is derived from the category name.</small>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea th:field="*{description}" class="form-control"
+                        th:classappend="${#fields.hasErrors('description')} ? 'is-invalid' : ''" rows="4"
+                        placeholder="Brief details about this category..." maxlength="255"></textarea>
+                    <div class="form-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">
+                    </div>
+                </div>
+                <div class="d-flex gap-8 mt-24">
+                    <button type="submit" class="btn btn-primary"
+                        th:text="${category.id != null ? 'Update' : 'Create'}"></button>
+                    <a th:href="@{/categories}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>User Management</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">User Management</div>
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3>Users</h3>
+                <div class="d-flex gap-8"><a th:href="@{/admin/users/add}" class="btn btn-primary btn-sm">+ Add
+                        User</a><a th:href="@{/admin/users/login-logs}" class="btn btn-outline btn-sm">Login Logs</a>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}"></td>
+                        <td th:text="${user.username}"></td>
+                        <td th:text="${user.email}"></td>
+                        <td><span class="badge"
+                                th:classappend="${user.role.name() == 'ADMIN' ? 'badge-primary' : 'badge-secondary'}"
+                                th:text="${user.role}"></span></td>
+                        <td>
+                            <span th:if="${user.active}" class="badge badge-success">Active</span>
+                            <span th:unless="${user.active}" class="badge badge-warning">Pending Approval</span>
+                        </td>
+                        <td class="d-flex gap-8">
+                            <form th:if="${!user.active}" th:action="@{/admin/users/approve/{id}(id=${user.id})}"
+                                method="post">
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form th:if="${!user.active}" th:action="@{/admin/users/reject/{id}(id=${user.id})}"
+                                method="post" onsubmit="return confirm('Reject and Delete this request?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                            <a th:if="${user.active}" th:href="@{/admin/users/edit/{id}(id=${user.id})}"
+                                class="btn btn-primary btn-sm">Edit</a>
+                            <form th:if="${user.role.name() != 'ADMIN' && user.active}" th:action="@{/admin/users/deactivate/{id}(id=${user.id})}"
+                                method="post" onsubmit="return confirm('Deactivate?');">
+                                <button class="btn btn-danger btn-sm">Deactivate</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

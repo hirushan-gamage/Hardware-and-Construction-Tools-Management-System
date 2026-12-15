@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Stock Adjustment</title></head>
+<body>
+<div layout:fragment="pageTitle">Stock Adjustment</div>
+<div layout:fragment="content">
+    <div class="card" style="max-width:700px;">
+        <div class="card-header"><h3>Adjust Stock — <span th:text="${product.name}"></span></h3></div>
+        <p class="mb-16">Current Quantity: <strong th:text="${product.quantity}"></strong> | Product ID: <strong th:text="${product.productId}"></strong></p>
+        <form th:action="@{/products/adjust/{id}(id=${product.id})}" th:object="${stockAdjustmentDTO}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Adjustment Type</label>
+                    <select th:field="*{type}" class="form-control" th:classappend="${#fields.hasErrors('type')} ? 'is-invalid' : ''">
+                        <option value="">Select Type</option>
+                        <option value="DAMAGE">Damage (subtract)</option>
+                        <option value="RETURN">Return (add)</option>
+                        <option value="RESTOCK">Restock (add)</option>
+                    </select>
+                    <div class="form-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" min="1" th:field="*{quantity}" class="form-control" th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid' : ''">
+                    <div class="form-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Reason</label>
+                <textarea th:field="*{reason}" class="form-control" th:classappend="${#fields.hasErrors('reason')} ? 'is-invalid' : ''" placeholder="Reason for adjustment"></textarea>
+                <div class="form-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Apply Adjustment</button>
+            <a th:href="@{/products}" class="btn btn-outline">Cancel</a>
+        </form>
+    </div>
+    <div class="card mt-24" th:if="${!#lists.isEmpty(adjustments)}">
+        <div class="card-header"><h3>Adjustment History</h3></div>
+        <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Qty</th><th>Reason</th><th>By</th></tr></thead>
+            <tbody>
+                <tr th:each="adj : ${adjustments}">
+                    <td th:text="${#temporals.format(adj.adjustedAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td><span class="badge" th:classappend="${adj.type.name() == 'DAMAGE' ? 'badge-danger' : 'badge-success'}" th:text="${adj.type}"></span></td>
+                    <td th:text="${adj.quantityChanged}"></td>
+                    <td th:text="${adj.reason}"></td>
+                    <td th:text="${adj.adjustedBy}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

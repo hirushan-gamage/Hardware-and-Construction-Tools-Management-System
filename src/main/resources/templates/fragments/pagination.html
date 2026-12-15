@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="pagination(page, url)">
+    <div class="pagination mt-24 d-flex justify-content-between align-items-center" th:if="${page.totalPages > 1}">
+        <div class="page-info text-light" style="font-size: 0.9rem;">
+            Showing page [[${page.number + 1}]] of [[${page.totalPages}]]
+        </div>
+        <div class="page-links d-flex gap-8">
+            <a th:if="${page.hasPrevious()}" 
+               th:href="@{${url}(page=${page.number - 1}, categoryId=${selectedCategoryId}, keyword=${keyword}, status=${statusFilter})}" 
+               class="btn btn-outline btn-sm">Previous</a>
+            
+            <a th:if="${page.hasNext()}" 
+               th:href="@{${url}(page=${page.number + 1}, categoryId=${selectedCategoryId}, keyword=${keyword}, status=${statusFilter})}" 
+               class="btn btn-outline btn-sm">Next</a>
+        </div>
+    </div>
+</div>
+</html>

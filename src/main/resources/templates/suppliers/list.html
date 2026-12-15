@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Suppliers</title></head>
+<body>
+<div layout:fragment="pageTitle">Suppliers</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header d-flex justify-between align-center flex-wrap gap-8">
+            <h3>Supplier registry</h3>
+            <div class="d-flex gap-8 flex-wrap">
+                <a th:href="@{/suppliers/reorder}" class="btn btn-outline btn-sm">Low stock &amp; reorder emails</a>
+                <a th:href="@{/suppliers/add}" class="btn btn-primary btn-sm">+ Add Supplier</a>
+            </div>
+        </div>
+        <table>
+            <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="sup : ${suppliers}">
+                    <td th:text="${sup.name}"></td>
+                    <td th:text="${sup.contactPerson}"></td>
+                    <td th:text="${sup.phone}"></td>
+                    <td th:text="${sup.email}"></td>
+                    <td class="d-flex gap-8">
+                        <a th:href="@{/suppliers/{id}(id=${sup.id})}" class="btn btn-info btn-sm">View</a>
+                        <a th:href="@{/suppliers/edit/{id}(id=${sup.id})}" class="btn btn-primary btn-sm">Edit</a>
+                        <form th:action="@{/suppliers/delete/{id}(id=${sup.id})}" method="post" onsubmit="return confirm('Deactivate supplier?');"><button class="btn btn-danger btn-sm">Remove</button></form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

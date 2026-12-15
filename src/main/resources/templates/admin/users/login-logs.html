@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Login Logs</title></head>
+<body>
+<div layout:fragment="pageTitle">Login Audit Logs</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3>Login Audit Logs</h3></div>
+        <form th:action="@{/admin/users/login-logs}" method="get" class="filter-bar mb-16">
+            <input type="text" name="username" th:value="${username}" class="form-control" placeholder="Filter by username" style="max-width:250px;">
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            <a th:href="@{/admin/users/login-logs}" class="btn btn-outline btn-sm">Clear</a>
+        </form>
+        <table>
+            <thead><tr><th>Time</th><th>Username</th><th>IP Address</th><th>Status</th></tr></thead>
+            <tbody>
+                <tr th:each="log : ${logs}"><td th:text="${#temporals.format(log.loginTime, 'yyyy-MM-dd HH:mm:ss')}"></td><td th:text="${log.username}"></td><td th:text="${log.ipAddress}"></td>
+                    <td><span th:if="${log.success}" class="badge badge-success">Success</span><span th:unless="${log.success}" class="badge badge-danger">Failed</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

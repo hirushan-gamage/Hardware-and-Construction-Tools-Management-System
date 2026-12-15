@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Sale Details</title></head>
+<body>
+<div layout:fragment="pageTitle">Sale Details - [[${sale.receiptNumber}]]</div>
+<div layout:fragment="content">
+    <div class="card mb-24">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3>Order Info</h3>
+            <div class="gap-8 d-flex">
+                <a th:href="@{/pos/receipt/{num}/pdf(num=${sale.receiptNumber})}" class="btn btn-outline btn-sm">Download PDF</a>
+                <a th:href="@{/deliveries/new/{id}(id=${sale.id})}" class="btn btn-primary btn-sm">Schedule Delivery</a>
+            </div>
+        </div>
+        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Customer</h4>
+                    <div class="stat-value" style="font-size: 1.1rem;">
+                        <div th:text="${sale.customerName != null && !sale.customerName.isEmpty() ? sale.customerName : 'Walk-in'}"></div>
+                        <div th:if="${sale.customerEmail != null && !sale.customerEmail.isEmpty()}" 
+                             style="font-size: 0.9rem; color: var(--text-light);" 
+                             th:text="${sale.customerEmail}"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Date & Time</h4>
+                    <div class="stat-value" style="font-size: 1.2rem;" th:text="${#temporals.format(sale.saleDate, 'yyyy-MM-dd HH:mm')}"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Managed By</h4>
+                    <div class="stat-value" style="font-size: 1.2rem;" th:text="${sale.staffUsername}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>Items</h3></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${sale.items}">
+                    <td th:text="${item.productName}"></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(item.unitPrice, 1, 2)}"></td>
+                    <td th:text="${item.quantity}"></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(item.lineTotal, 1, 2)}"></td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" style="text-align: right;"><strong>Subtotal</strong></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(sale.subtotal, 1, 2)}"></td>
+                </tr>
+                <tr>
+                    <td colspan="3" style="text-align: right;"><strong>Discount ([[${sale.discountPercent}]]%)</strong></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(sale.subtotal - sale.totalAmount, 1, 2)}"></td>
+                </tr>
+                <tr style="font-size: 1.2rem; color: var(--primary);">
+                    <td colspan="3" style="text-align: right;"><strong>Total</strong></td>
+                    <td><strong th:text="${'Rs. ' + #numbers.formatDecimal(sale.totalAmount, 1, 2)}"></strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+</body>
+</html>

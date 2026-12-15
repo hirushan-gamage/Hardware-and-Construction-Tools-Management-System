@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Supplier Detail</title></head>
+<body>
+<div layout:fragment="pageTitle">Supplier Detail</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3 th:text="${supplier.name}"></h3>
+            <div class="d-flex gap-8">
+                <a th:href="@{/suppliers/edit/{id}(id=${supplier.id})}" class="btn btn-primary btn-sm">Edit Supplier</a>
+            </div>
+        </div>
+        <div class="form-row mb-24">
+            <div><p><strong>Contact:</strong> <span th:text="${supplier.contactPerson}"></span></p><p><strong>Phone:</strong> <span th:text="${supplier.phone}"></span></p></div>
+            <div><p><strong>Email:</strong> <span th:text="${supplier.email}"></span></p><p><strong>Address:</strong> <span th:text="${supplier.address}"></span></p></div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>Linked Products</h3></div>
+        <table>
+            <thead><tr><th>Product ID</th><th>Name</th><th>Qty</th><th>Cost</th></tr></thead>
+            <tbody>
+                <tr th:each="prod : ${supplier.products}"><td th:text="${prod.productId}"></td><td th:text="${prod.name}"></td><td th:text="${prod.quantity}"></td><td th:text="${'Rs. ' + #numbers.formatDecimal(prod.costPrice, 1, 2)}"></td></tr>
+                <tr th:if="${#lists.isEmpty(supplier.products)}"><td colspan="4" class="text-center">No linked products</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>Purchase Order History</h3></div>
+        <table>
+            <thead><tr><th>Order #</th><th>Date</th><th>Status</th><th>Payment</th><th>Total</th><th th:if="${false}">Action</th></tr></thead>
+            <tbody>
+                <tr th:each="po : ${purchaseOrders}">
+                    <td><a th:href="@{/purchase-orders/{id}(id=${po.id})}" th:text="${po.orderNumber}"></a></td>
+                    <td th:text="${#temporals.format(po.orderDate, 'yyyy-MM-dd')}"></td>
+                    <td><span class="badge" th:classappend="${po.status.name() == 'RECEIVED' ? 'badge-success' : (po.status.name() == 'CANCELLED' ? 'badge-danger' : 'badge-warning')}" th:text="${po.status}"></span></td>
+                    <td>
+                        <form th:action="@{/purchase-orders/{id}/payment-status(id=${po.id})}" method="post" class="d-flex gap-4">
+                            <select name="paymentStatus" class="form-control form-control-sm" style="width: auto; padding: 2px 4px; font-size: 12px;" onchange="this.form.submit()">
+                                <option value="UNPAID" th:selected="${po.paymentStatus.name() == 'UNPAID'}">Unpaid</option>
+                                <option value="PARTIAL" th:selected="${po.paymentStatus.name() == 'PARTIAL'}">Partial</option>
+                                <option value="PAID" th:selected="${po.paymentStatus.name() == 'PAID'}">Paid</option>
+                            </select>
+                            <input type="hidden" name="redirectUrl" th:value="${'/suppliers/' + supplier.id}" />
+                        </form>
+                    </td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(po.totalAmount, 1, 2)}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(purchaseOrders)}"><td colspan="5" class="text-center">No purchase orders</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

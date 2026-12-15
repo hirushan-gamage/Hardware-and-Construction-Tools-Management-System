@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Refunds</title></head>
+<body>
+<div layout:fragment="pageTitle">Refunds</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header"><h3>Refund History</h3></div>
+        <table>
+            <thead><tr><th>ID</th><th>Sale Receipt</th><th>Date</th><th>Amount</th><th>Processed By</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="refund : ${refunds}">
+                    <td th:text="${refund.id}"></td>
+                    <td th:text="${refund.sale.receiptNumber}"></td>
+                    <td th:text="${#temporals.format(refund.refundDate, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(refund.refundAmount, 1, 2)}"></td>
+                    <td th:text="${refund.processedBy}"></td>
+                    <td><a th:href="@{/refunds/{id}(id=${refund.id})}" class="btn btn-primary btn-sm">View</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(refunds)}"><td colspan="6" class="text-center" style="padding:24px;">No refunds found</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

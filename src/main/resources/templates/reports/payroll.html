@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Payroll Report</title></head>
+<body>
+<div layout:fragment="pageTitle">Payroll Report</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header">
+            <h3 th:text="${reportType == 'ACCRUED'} ? 'Payroll Accrual Report (Earned vs Paid)' : 'Payroll Disbursement Report (Paid Salaries)'"></h3>
+            <div class="d-flex gap-8">
+                <a th:href="@{/reports/payroll(from=${from}, to=${to}, reportType='PAID')}"
+                   th:classappend="${reportType == 'PAID'} ? 'btn-primary' : 'btn-outline'"
+                   class="btn btn-sm">Paid (Cash)</a>
+                <a th:href="@{/reports/payroll(from=${from}, to=${to}, reportType='ACCRUED')}"
+                   th:classappend="${reportType == 'ACCRUED'} ? 'btn-primary' : 'btn-outline'"
+                   class="btn btn-sm">Accrual (Earned vs Paid)</a>
+            </div>
+        </div>
+
+        <form th:action="@{/reports/payroll}" method="get" class="filter-bar mb-16">
+            <input type="hidden" name="reportType" th:value="${reportType}">
+            <label th:text="${reportType == 'ACCRUED'} ? 'From Month:' : 'From (Payment Date):'"></label>
+            <input type="date" name="from" th:value="${from}" class="form-control" style="max-width:180px;">
+            <label th:text="${reportType == 'ACCRUED'} ? 'To Month:' : 'To (Payment Date):'"></label>
+            <input type="date" name="to" th:value="${to}" class="form-control" style="max-width:180px;">
+            <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+        </form>
+
+        <!-- =======================================================
+             PAID (Cash Disbursement) VIEW
+             ======================================================= -->
+        <div th:if="${reportType != 'ACCRUED'}">
+            <div class="stats-grid mb-24">
+                <div class="stat-card green">
+                    <div class="stat-icon"><i data-lucide="banknote"></i></div>
+                    <div class="stat-info">
+                        <h4>Total Paid</h4>
+                        <div class="stat-value">Rs. <span th:text="${#numbers.formatDecimal(totalPaid, 1, 2)}"></span></div>
+                    </div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i data-lucide="file-text"></i></div>
+                    <div class="stat-info">
+                        <h4>Payments</h4>
+                        <div class="stat-value" th:text="${paymentCount}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="mb-16">Totals by Salary Type</h4>
+            <table th:if="${breakdownByType != null and !breakdownByType.isEmpty()}" class="mb-24">
+                <thead><tr><th>Salary Type</th><th>Total Paid</th></tr></thead>
+                <tbody>
+                    <tr th:each="entry : ${breakdownByType}">
+                        <td><span class="badge badge-info" th:text="${entry.key}"></span></td>
+                        <td th:text="${'Rs. ' + #numbers.formatDecimal(entry.value, 1, 2)}"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4 class="mb-16">Per-Employee Totals</h4>
+            <div th:if="${employeeSummaries == null or employeeSummaries.isEmpty()}" class="alert alert-info">
+                No payments recorded in this period.
+            </div>
+            <table th:if="${employeeSummaries != null and !employeeSummaries.isEmpty()}" class="mb-24">
+                <thead>
+                    <tr><th>Employee</th><th>Salary Type</th><th>Payments</th><th>Last Paid</th><th>Total Paid</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="row : ${employeeSummaries}">
+                        <td th:text="${row.get('employee').fullName}"></td>
+                        <td><span class="badge badge-info" th:text="${row.get('employee').salaryType}"></span></td>
+                        <td th:text="${row.get('paymentCount')}"></td>
+                        <td th:text="${row.get('lastPaymentDate') != null ? #temporals.format(row.get('lastPaymentDate'), 'dd/MM/yyyy') : '-'}"></td>
+                        <td style="font-weight:700;" th:text="${'Rs. ' + #numbers.formatDecimal(row.get('totalPaid'), 1, 2)}"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4 class="mb-16">Payment Ledger</h4>
+            <table th:if="${payments != null and !payments.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Payment Date</th>
+                        <th>Payroll Month</th>
+                        <th>Employee</th>
+                        <th>Salary Type</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${payments}">
+                        <td th:text="${#temporals.format(p.paymentDate, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${#temporals.format(p.paymentMonth, 'MMMM yyyy')}"></td>
+                        <td th:text="${p.employee.fullName}"></td>
+                        <td><span class="badge badge-info" th:text="${p.employee.salaryType}"></span></td>
+                        <td th:text="${p.paymentMethod}"></td>
+                        <td th:text="${p.referenceNumber ?: 'N/A'}"></td>
+                        <td style="font-weight:700;" th:text="${'Rs. ' + #numbers.formatDecimal(p.amount, 1, 2)}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- =======================================================
+             ACCRUAL (Earned vs Paid) VIEW
+             ======================================================= -->
+        <div th:if="${reportType == 'ACCRUED'}">
+            <div class="stats-grid mb-24">
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i data-lucide="calculator"></i></div>
+                    <div class="stat-info">
+                        <h4>Total Earned</h4>
+                        <div class="stat-value">Rs. <span th:text="${#numbers.formatDecimal(totalEarned, 1, 2)}"></span></div>
+                    </div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"><i data-lucide="banknote"></i></div>
+                    <div class="stat-info">
+                        <h4>Total Paid</h4>
+                        <div class="stat-value">Rs. <span th:text="${#numbers.formatDecimal(totalPaid, 1, 2)}"></span></div>
+                    </div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon"><i data-lucide="alert-circle"></i></div>
+                    <div class="stat-info">
+                        <h4>Total Outstanding</h4>
+                        <div class="stat-value">Rs. <span th:text="${#numbers.formatDecimal(totalOutstanding, 1, 2)}"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${rows == null or rows.isEmpty()}" class="alert alert-info">
+                No payroll activity for the selected months.
+            </div>
+            <table th:if="${rows != null and !rows.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Employee</th>
+                        <th>Salary Type</th>
+                        <th>Earned</th>
+                        <th>Paid</th>
+                        <th>Outstanding</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="row : ${rows}">
+                        <td th:text="${#temporals.format(row.get('month'), 'MMMM yyyy')}"></td>
+                        <td th:text="${row.get('employee').fullName}"></td>
+                        <td><span class="badge badge-info" th:text="${row.get('employee').salaryType}"></span></td>
+                        <td th:text="${'Rs. ' + #numbers.formatDecimal(row.get('earned'), 1, 2)}"></td>
+                        <td th:text="${'Rs. ' + #numbers.formatDecimal(row.get('paid'), 1, 2)}"></td>
+                        <td style="font-weight:700;" th:text="${'Rs. ' + #numbers.formatDecimal(row.get('outstanding'), 1, 2)}"></td>
+                        <td>
+                            <span th:if="${row.get('status') == 'PAID'}" class="badge badge-success">Paid</span>
+                            <span th:if="${row.get('status') == 'PARTIAL'}" class="badge badge-info">Partial</span>
+                            <span th:if="${row.get('status') == 'UNPAID'}" class="badge badge-warning">Unpaid</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

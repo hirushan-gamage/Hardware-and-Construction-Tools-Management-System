@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Payroll Detail</title></head>
+<body>
+<div layout:fragment="pageTitle">Payroll Detail</div>
+<div layout:fragment="content">
+    <div class="card" style="max-width:700px;">
+        <div class="card-header"><h3 th:text="${employee.fullName}"></h3><span class="badge badge-info" th:text="${employee.salaryType}"></span></div>
+        <p><strong>Period:</strong> <span th:text="${from}"></span> to <span th:text="${to}"></span></p>
+        <p><strong>Base rate:</strong> Rs. <span th:text="${#numbers.formatDecimal(employee.baseSalary, 1, 2)}"></span>
+            <span th:if="${employee.overtimeHourlyRate != null}"> | <strong>OT rate/hr:</strong> Rs. <span th:text="${#numbers.formatDecimal(employee.overtimeHourlyRate, 1, 2)}"></span></span></p>
+        <ul class="mb-16" style="line-height:1.8;">
+            <li><strong>Base / workload component:</strong> Rs. <span th:text="${#numbers.formatDecimal(salaryBreakdown.baseSalary, 1, 2)}"></span></li>
+            <li><strong>Overtime pay:</strong> Rs. <span th:text="${#numbers.formatDecimal(salaryBreakdown.overtimePay, 1, 2)}"></span></li>
+            <li><strong>Damage deductions:</strong> Rs. <span th:text="${#numbers.formatDecimal(salaryBreakdown.damageDeductions, 1, 2)}"></span></li>
+        </ul>
+        <p style="font-size:24px; font-weight:800; color:var(--primary); margin:16px 0;"><strong>Final salary:</strong> Rs. <span th:text="${#numbers.formatDecimal(salary, 1, 2)}"></span></p>
+        <p><strong>Already paid this month:</strong> Rs. <span th:text="${#numbers.formatDecimal(totalPaidThisMonth, 1, 2)}"></span></p>
+        <p style="font-size:20px; font-weight:700; color:#1f8b4c;"><strong>Outstanding payable:</strong> Rs. <span th:text="${#numbers.formatDecimal(outstandingSalary, 1, 2)}"></span></p>
+
+        <div class="alert" th:classappend="${employee.salaryType.name() == 'MONTHLY' and !canCalculateSalary ? 'alert-success' : 'alert-info'}">
+            <strong>Payment status:</strong>
+            <span th:if="${employee.salaryType.name() == 'MONTHLY' and !canCalculateSalary}">Already paid for this period view</span>
+            <span th:if="${employee.salaryType.name() == 'MONTHLY' and canCalculateSalary}">Pending payment</span>
+            <span th:if="${employee.salaryType.name() == 'DAILY' and canCalculateSalary}">Unpaid balance for selected range (pay per day)</span>
+            <span th:if="${employee.salaryType.name() == 'DAILY' and !canCalculateSalary}">No unpaid balance for selected range</span>
+            <span th:if="${employee.salaryType.name() != 'MONTHLY' and employee.salaryType.name() != 'DAILY' and hasPaymentsThisMonth and canCalculateSalary}">Partially paid — additional payment may be pending</span>
+            <span th:if="${employee.salaryType.name() != 'MONTHLY' and employee.salaryType.name() != 'DAILY' and !hasPaymentsThisMonth and canCalculateSalary}">Pending payment</span>
+            <span th:if="${employee.salaryType.name() != 'MONTHLY' and employee.salaryType.name() != 'DAILY' and !canCalculateSalary}">Fully paid for current work in this view</span>
+        </div>
+        <p><a th:href="@{/payroll/damages(employeeId=${employee.id}, from=${from}, to=${to})}" class="btn btn-outline btn-sm">Record damage deduction</a></p>
+        <table th:if="${!#lists.isEmpty(workRecords)}" class="mt-16">
+            <thead><tr><th>Date</th><th>Hours</th><th>OT</th><th>Tasks</th><th>Notes</th></tr></thead>
+            <tbody><tr th:each="rec : ${workRecords}"><td th:text="${rec.workDate}"></td><td th:text="${rec.hoursWorked ?: '-'}"></td><td th:text="${rec.overtimeHours ?: '-'}"></td><td th:text="${rec.tasksCompleted ?: '-'}"></td><td th:text="${rec.notes ?: '-'}"></td></tr></tbody>
+        </table>
+        <div class="d-flex gap-8 mt-24 flex-wrap">
+            <a th:href="@{/payroll/{id}/pdf(id=${employee.id}, from=${from}, to=${to})}" class="btn btn-primary"><i data-lucide="file-text" style="width:16px; height:16px; margin-right:8px;"></i> Download Payslip</a>
+            <a th:if="${canCalculateSalary && employee.salaryType.name() == 'DAILY'}"
+               th:href="@{/payroll/{id}/pay(id=${employee.id}, payrollDay=${to})}"
+               class="btn btn-success"><i data-lucide="credit-card" style="width:16px; height:16px; margin-right:8px;"></i> Process payment (day)</a>
+            <a th:if="${canCalculateSalary && employee.salaryType.name() != 'DAILY'}"
+               th:href="@{/payroll/{id}/pay(id=${employee.id}, paymentMonth=${#temporals.format(from, 'yyyy-MM')})}"
+               class="btn btn-success"><i data-lucide="credit-card" style="width:16px; height:16px; margin-right:8px;"></i> Process payment</a>
+            <a th:href="@{/payroll/payments(employeeId=${employee.id})}" class="btn btn-info"><i data-lucide="history" style="width:16px; height:16px; margin-right:8px;"></i> Payment History</a>
+            <a th:href="@{/payroll}" class="btn btn-outline"><i data-lucide="arrow-left" style="width:16px; height:16px; margin-right:8px;"></i> Back</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

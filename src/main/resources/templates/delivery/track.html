@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>Track Delivery</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body style="background:var(--bg);">
+    <div class="tracking-container">
+        <div class="card">
+            <div class="card-header"><h3><i data-lucide="map-pin" style="margin-right:8px; vertical-align:bottom;"></i> Delivery Tracking</h3></div>
+            <p><strong>Order Number:</strong> <span th:text="${delivery.sale.receiptNumber}"></span></p>
+            <p><strong>Delivery Address:</strong> <span th:text="${delivery.deliveryAddress}"></span></p>
+            <p th:if="${delivery.deliveryPerson != null}"><strong>Driver:</strong> <span th:text="${delivery.deliveryPerson}"></span>
+                <span th:if="${delivery.driverPhone != null}"> — <span th:text="${delivery.driverPhone}"></span></span></p>
+            <p th:if="${delivery.driverVehiclePlate != null}"><strong>Vehicle:</strong> <span th:text="${delivery.driverVehiclePlate}"></span></p>
+            <div class="tracking-timeline mt-24">
+                <div class="timeline-item" th:classappend="${delivery.status.name() == 'PENDING' ? 'current' : 'completed'}">
+                    <h4><i data-lucide="package" style="margin-right:8px;"></i> Order Prepared</h4>
+                    <p class="date" th:text="${delivery.scheduledDate}"></p>
+                </div>
+                <div class="timeline-item" th:classappend="${delivery.status.name() == 'DISPATCHED' ? 'current' : (delivery.status.name() == 'DELIVERED' ? 'completed' : '')}">
+                    <h4><i data-lucide="truck" style="margin-right:8px;"></i> Dispatched</h4>
+                    <p class="date" th:if="${delivery.status.name() != 'PENDING'}">In transit</p>
+                    <p class="date" th:if="${delivery.status.name() == 'PENDING'}">Pending</p>
+                </div>
+                <div class="timeline-item" th:classappend="${delivery.status.name() == 'DELIVERED' ? 'current completed' : ''}">
+                    <h4><i data-lucide="check-circle" style="margin-right:8px;"></i> Delivered</h4>
+                    <p class="date" th:if="${delivery.deliveredDate != null}" th:text="${delivery.deliveredDate}"></p>
+                    <p class="date" th:if="${delivery.deliveredDate == null}">Awaiting delivery</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

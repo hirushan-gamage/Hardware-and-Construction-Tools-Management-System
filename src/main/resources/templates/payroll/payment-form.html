@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Process Salary Payment</title></head>
+<body>
+<div layout:fragment="pageTitle">Process Salary Payment</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header">
+            <h3>Process Salary Payment</h3>
+            <div class="d-flex justify-between align-center flex-wrap gap-8">
+                <span>Employee: <strong th:text="${employee.fullName}"></strong></span>
+                <span th:if="${employee.salaryType.name() != 'DAILY'}">Month: <strong th:text="${#temporals.format(paymentMonth, 'MMMM yyyy')}"></strong></span>
+                <span th:if="${employee.salaryType.name() == 'DAILY'}">Payroll day: <strong th:text="${payrollDay}"></strong></span>
+            </div>
+        </div>
+
+        <div class="alert alert-info" th:if="${!alreadyPaid}">
+            <strong>Base / workload:</strong> Rs. <span th:text="${#numbers.formatDecimal(salaryBreakdown.baseSalary, 1, 2)}"></span><br>
+            <strong>Overtime pay:</strong> Rs. <span th:text="${#numbers.formatDecimal(salaryBreakdown.overtimePay, 1, 2)}"></span><br>
+            <strong>Damage deductions:</strong> Rs. <span th:text="${#numbers.formatDecimal(salaryBreakdown.damageDeductions, 1, 2)}"></span><br>
+            <strong style="font-size:1.1em;">Final salary (must pay exactly this amount):</strong> Rs. <span th:text="${#numbers.formatDecimal(calculatedSalary, 1, 2)}"></span><br>
+            <span th:if="${employee.salaryType.name() != 'DAILY'}">
+                <strong>Already paid this month:</strong> Rs. <span th:text="${#numbers.formatDecimal(totalPaidThisMonth, 1, 2)}"></span><br>
+                <strong>Outstanding (informational):</strong> Rs. <span th:text="${#numbers.formatDecimal(outstandingSalary, 1, 2)}"></span>
+            </span>
+        </div>
+
+        <div th:if="${alreadyPaid}" class="alert alert-info">
+            <h4>Payment Already Processed</h4>
+            <p th:if="${employee.salaryType.name() == 'DAILY'}">This employee already has a salary payment recorded for the selected day.</p>
+            <p th:if="${employee.salaryType.name() != 'DAILY'}">This employee has already been paid for the selected month.</p>
+            <div th:if="${existingPayment != null}">
+                <strong>Payment Details:</strong><br>
+                Amount: Rs. <span th:text="${#numbers.formatDecimal(existingPayment.amount, 1, 2)}"></span><br>
+                Date: <span th:text="${#temporals.format(existingPayment.paymentDate, 'dd/MM/yyyy')}"></span><br>
+                Method: <span th:text="${existingPayment.paymentMethod}"></span><br>
+                Reference: <span th:text="${existingPayment.referenceNumber ?: 'N/A'}"></span>
+            </div>
+            <div class="mt-16">
+                <a th:href="@{/payroll/{id}(id=${employee.id})}" class="btn btn-secondary">Back to Payroll</a>
+            </div>
+        </div>
+
+        <form th:if="${!alreadyPaid and calculatedSalary != null and calculatedSalary.compareTo(T(java.math.BigDecimal).ZERO) > 0}" th:action="@{/payroll/{id}/pay(id=${employee.id})}" method="post" th:object="${paymentDTO}">
+            <input type="hidden" th:field="*{employeeId}">
+            <div class="form-group" th:if="${employee.salaryType.name() == 'DAILY'}">
+                <label for="payrollDay">Payroll day (work day)</label>
+                <input type="date" id="payrollDay" th:field="*{payrollDay}" class="form-control" required>
+                <small class="form-text text-muted">One payment per calendar day. You must have a work record for this day.</small>
+            </div>
+            <div class="form-group" th:if="${employee.salaryType.name() != 'DAILY'}">
+                <label for="paymentMonth">Payment month</label>
+                <input type="month" id="paymentMonth" th:field="*{paymentMonth}" class="form-control" readonly>
+            </div>
+            <input type="hidden" th:field="*{paymentMonth}" th:if="${employee.salaryType.name() == 'DAILY'}">
+
+            <div class="form-group">
+                <label for="paymentDate">Payment date</label>
+                <input type="date" id="paymentDate" th:field="*{paymentDate}" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount (Rs.)</label>
+                <input type="number" id="amount" th:field="*{amount}" step="0.01" min="0.01" class="form-control" required readonly style="background:#f5f5f5;">
+                <small class="form-text text-muted">Must match the calculated final salary exactly (base + OT − damages).</small>
+            </div>
+
+            <div class="form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" th:field="*{paymentMethod}" class="form-control" required>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="Mobile Payment">Mobile Payment</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="referenceNumber">Reference Number (Optional)</label>
+                <input type="text" id="referenceNumber" th:field="*{referenceNumber}" class="form-control"
+                       placeholder="Transaction ID, Cheque Number, etc." maxlength="100">
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Notes (Optional)</label>
+                <textarea id="notes" th:field="*{notes}" class="form-control" rows="3" maxlength="1000"
+                          placeholder="Additional notes about this payment"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    <i data-lucide="credit-card" style="width:16px; height:16px;"></i>
+                    Process Payment
+                </button>
+                <a th:href="@{/payroll/{id}(id=${employee.id})}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+
+        <div th:if="${!alreadyPaid and calculatedSalary != null and calculatedSalary.compareTo(T(java.math.BigDecimal).ZERO) <= 0}" class="alert alert-warning mt-16">
+            Final salary for this period is zero (check work records and damage deductions).
+        </div>
+    </div>
+</div>
+</body>
+</html>

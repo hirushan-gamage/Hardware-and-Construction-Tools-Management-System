@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout/base}">
+<head><title>Products</title></head>
+<body>
+<div layout:fragment="pageTitle">Products</div>
+<div layout:fragment="content">
+    <div class="card">
+        <div class="card-header">
+            <h3>Product Inventory</h3>
+            <div class="d-flex gap-8 flex-wrap">
+                <a th:href="@{/products(inventoryType='SUPPLIER_ITEM')}" class="btn btn-outline btn-sm">Supplier items</a>
+                <a th:href="@{/products(inventoryType='RAW_MATERIAL')}" class="btn btn-outline btn-sm">Raw materials</a>
+                <a th:href="@{/products(status='low')}" class="btn btn-outline btn-sm"><i data-lucide="alert-triangle" style="width:14px; height:14px;"></i> Low Stock</a>
+                <a th:href="@{/products(status='out')}" class="btn btn-outline btn-sm"><i data-lucide="ban" style="width:14px; height:14px;"></i> Out of Stock</a>
+                <a th:href="@{/products}" class="btn btn-outline btn-sm"><i data-lucide="list" style="width:14px; height:14px;"></i> All</a>
+                <a th:href="@{/products/add}" class="btn btn-primary btn-sm"><i data-lucide="plus" style="width:14px; height:14px;"></i> Add Product</a>
+            </div>
+        </div>
+        <div class="filter-bar">
+            <form th:action="@{/products}" method="get" class="d-flex gap-8 align-center">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search products..." style="max-width:250px;">
+                <select name="categoryId" class="form-control" style="max-width:200px;">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${cat.id == selectedCategoryId}"></option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                <a th:href="@{/products}" class="btn btn-outline btn-sm">Clear</a>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product ID</th><th>Name</th><th>Type</th><th>Category</th><th>Qty</th><th>Cost Price</th>
+                        <th>Selling Price</th><th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="product : ${products}">
+                        <td th:text="${product.productId}"></td>
+                        <td th:text="${product.name}"></td>
+                        <td><span class="badge badge-info" th:text="${product.inventoryItemType}"></span></td>
+                        <td th:text="${product.category.name}"></td>
+                        <td th:text="${product.quantity}"></td>
+                        <td th:text="${'Rs. ' + #numbers.formatDecimal(product.costPrice, 1, 2)}"></td>
+                        <td th:text="${'Rs. ' + #numbers.formatDecimal(product.sellingPrice, 1, 2)}"></td>
+                        <td>
+                            <span th:if="${product.quantity == 0}" class="badge badge-danger">
+                                <i data-lucide="x-circle" style="width:12px; height:12px; vertical-align:middle;"></i> Out of Stock</span>
+                            <span th:if="${product.quantity > 0 && product.quantity <= product.reorderLimit}" class="badge badge-warning">
+                                <i data-lucide="alert-triangle" style="width:12px; height:12px; vertical-align:middle;"></i> Low Stock</span>
+                            <span th:if="${product.quantity > product.reorderLimit}" class="badge badge-success">
+                                <i data-lucide="check" style="width:12px; height:12px; vertical-align:middle;"></i> In Stock</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-8">
+                                <a th:href="@{/products/edit/{id}(id=${product.id})}" class="btn btn-primary btn-sm">Edit</a>
+                                <a th:href="@{/products/adjust/{id}(id=${product.id})}" class="btn btn-info btn-sm">Adjust</a>
+                                <form sec:authorize="hasRole('ADMIN')" th:action="@{/products/delete/{id}(id=${product.id})}" method="post" style="display:inline;" onsubmit="return confirm('Delete this product?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(products)}"><td colspan="9" class="text-center" style="padding:24px;">No products found</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination -->
+        <div th:if="${page != null && page.totalPages > 1}" class="pagination">
+            <a th:if="${page.number > 0}" th:href="@{/products(page=${page.number - 1}, keyword=${keyword}, categoryId=${selectedCategoryId}, inventoryType=${inventoryTypeFilter})}"><i data-lucide="chevron-left"></i> Prev</a>
+            <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:class="${i == page.number ? 'active' : ''}">
+                <a th:href="@{/products(page=${i}, keyword=${keyword}, categoryId=${selectedCategoryId}, inventoryType=${inventoryTypeFilter})}" th:text="${i + 1}"></a>
+            </span>
+            <a th:if="${page.number < page.totalPages - 1}" th:href="@{/products(page=${page.number + 1}, keyword=${keyword}, categoryId=${selectedCategoryId}, inventoryType=${inventoryTypeFilter})}">Next <i data-lucide="chevron-right"></i></a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

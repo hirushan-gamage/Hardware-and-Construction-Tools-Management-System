@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title th:text="${notFound} ? 'Product Not Found' : ${product.name} + ' - Catalog'">Product Detail</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">Product Details</div>
+    <div layout:fragment="content">
+        <div class="catalog-container">
+            <div class="mb-24">
+                <a th:href="@{/catalog}" class="btn btn-outline btn-sm">
+                    <i data-lucide="arrow-left" style="width:16px; height:16px; margin-right:6px;"></i> Back to Catalog
+                </a>
+            </div>
+
+            <!-- Missing / Unavailable Product State -->
+            <div th:if="${notFound}" class="catalog-empty-state">
+                <i data-lucide="alert-circle" style="width:48px; height:48px; color:var(--danger);"></i>
+                <h3>Product Not Found</h3>
+                <p>The product you requested (<strong th:text="${requestedProductId}"></strong>) could not be found or is currently unavailable in our public catalog.</p>
+                <a th:href="@{/catalog}" class="btn btn-primary">Browse All Products</a>
+            </div>
+
+            <!-- Product Details Card -->
+            <div th:if="${!notFound && product != null}">
+                <div class="catalog-detail-card">
+                    <div class="catalog-detail-img-box">
+                        <img th:src="${product.hasImage() ? product.imageUrl : '/images/product-placeholder.svg'}"
+                             th:alt="${product.name}"
+                             onerror="this.onerror=null;this.src='/images/product-placeholder.svg';">
+                    </div>
+
+                    <div>
+                        <div class="d-flex align-center gap-8 flex-wrap">
+                            <span class="catalog-category-pill" th:text="${product.categoryName}">Category</span>
+                            <span class="catalog-brand-text" th:if="${product.hasBrand()}" th:text="'Brand: ' + ${product.brand}"></span>
+                        </div>
+
+                        <h1 class="catalog-detail-title" th:text="${product.name}">Product Name</h1>
+
+                        <div class="catalog-detail-price">
+                            Rs. <span th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                        </div>
+
+                        <div class="catalog-availability-box">
+                            <div class="d-flex align-center gap-12 flex-wrap mb-8">
+                                <span th:if="${stockStatus == 'IN_STOCK'}" class="catalog-stock-badge in-stock">
+                                    <i data-lucide="check-circle" style="width:15px; height:15px;"></i> IN STOCK
+                                </span>
+                                <span th:if="${stockStatus == 'LOW_STOCK'}" class="catalog-stock-badge low-stock">
+                                    <i data-lucide="alert-triangle" style="width:15px; height:15px;"></i> LOW STOCK
+                                </span>
+                                <span th:if="${stockStatus == 'OUT_OF_STOCK'}" class="catalog-stock-badge out-of-stock">
+                                    <i data-lucide="x-circle" style="width:15px; height:15px;"></i> OUT OF STOCK
+                                </span>
+
+                                <span th:if="${stockStatus == 'IN_STOCK'}" style="font-weight:600; color:var(--text);">
+                                    Available in store
+                                </span>
+                                <span th:if="${stockStatus == 'LOW_STOCK'}" style="font-weight:600; color:var(--text);">
+                                    Limited stock remaining
+                                </span>
+                                <span th:if="${stockStatus == 'OUT_OF_STOCK'}" style="font-weight:600; color:var(--text-light);">
+                                    Currently out of stock
+                                </span>
+                            </div>
+                            <p style="font-size:0.85rem; color:var(--text-light); margin:0;">
+                                Contact our store counter for bulk inquiries or same-day pickup availability.
+                            </p>
+                        </div>
+
+                        <div class="catalog-specs-grid">
+                            <div class="catalog-spec-item">
+                                <span class="catalog-spec-label">Category</span>
+                                <span class="catalog-spec-value" th:text="${product.categoryName}">Category</span>
+                            </div>
+                            <div class="catalog-spec-item">
+                                <span class="catalog-spec-label">Product Code</span>
+                                <span class="catalog-spec-value" th:text="${product.productId}">PRD-001</span>
+                            </div>
+                            <div class="catalog-spec-item" th:if="${product.hasBrand()}">
+                                <span class="catalog-spec-label">Brand</span>
+                                <span class="catalog-spec-value" th:text="${product.brand}">Brand</span>
+                            </div>
+                            <div class="catalog-spec-item" th:if="${product.hasSize()}">
+                                <span class="catalog-spec-label">Size / Specifications</span>
+                                <span class="catalog-spec-value" th:text="${product.size}">Size</span>
+                            </div>
+                        </div>
+
+                        <div class="catalog-description-box">
+                            <h4>Product Description</h4>
+                            <p th:if="${product.hasDescription()}" th:text="${product.description}"></p>
+                            <p th:unless="${product.hasDescription()}">No additional description is available for this item.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Related Products -->
+                <div th:if="${relatedProducts != null && !#lists.isEmpty(relatedProducts)}" style="margin-top:40px;">
+                    <h3 style="margin-bottom:20px; color:var(--primary-dark);">More in <span th:text="${product.categoryName}">Category</span></h3>
+                    <div class="catalog-grid">
+                        <div th:each="rel : ${relatedProducts}" class="catalog-card">
+                            <div class="catalog-card-img">
+                                <img th:src="${rel.hasImage() ? rel.imageUrl : '/images/product-placeholder.svg'}"
+                                     th:alt="${rel.name}"
+                                     loading="lazy"
+                                     onerror="this.onerror=null;this.src='/images/product-placeholder.svg';">
+                            </div>
+                            <div class="catalog-card-body">
+                                <div class="catalog-card-meta">
+                                    <span class="catalog-category-pill" th:text="${rel.categoryName}">Category</span>
+                                    <span class="catalog-brand-text" th:if="${rel.hasBrand()}" th:text="${rel.brand}">Brand</span>
+                                </div>
+                                <h4 class="catalog-card-title" th:text="${rel.name}">Product Name</h4>
+                                <div class="catalog-card-price">
+                                    Rs. <span th:text="${#numbers.formatDecimal(rel.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                </div>
+                                <div class="catalog-card-footer">
+                                    <a th:href="@{/catalog/{id}(id=${rel.id})}" class="btn btn-outline btn-sm" style="width:100%; justify-content:center;">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

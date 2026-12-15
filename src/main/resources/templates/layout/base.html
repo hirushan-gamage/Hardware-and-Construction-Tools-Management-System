@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE - Hardware Management">Hardware Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="layout">
+        <!-- Sidebar (Staff Only) -->
+        <aside class="sidebar" sec:authorize="isAuthenticated()">
+            <div class="sidebar-brand">
+                <h2>Thusha Hardware</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">Main</div>
+                <a th:href="@{/dashboard}" class="nav-link">
+                    <i class="nav-icon" data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a th:href="@{/products}" class="nav-link">
+                    <i class="nav-icon" data-lucide="package"></i> Products
+                </a>
+                <a th:href="@{/categories}" class="nav-link">
+                    <i class="nav-icon" data-lucide="layers"></i> Categories
+                </a>
+                <a th:href="@{/pos}" class="nav-link">
+                    <i class="nav-icon" data-lucide="shopping-cart"></i> Point of Sale
+                </a>
+                <a th:href="@{/sales}" class="nav-link">
+                    <i class="nav-icon" data-lucide="history"></i> Sales History
+                </a>
+                <a th:href="@{/catalog}" class="nav-link">
+                    <i class="nav-icon" data-lucide="grid"></i> Catalog
+                </a>
+
+                <div sec:authorize="hasRole('ADMIN')">
+                    <div class="nav-section">Management</div>
+                    <a th:href="@{/suppliers}" class="nav-link">
+                        <i class="nav-icon" data-lucide="truck"></i> Suppliers
+                    </a>
+                    <a th:href="@{/purchase-orders}" class="nav-link">
+                        <i class="nav-icon" data-lucide="file-text"></i> Purchase Orders
+                    </a>
+                    <a th:href="@{/refunds}" class="nav-link">
+                        <i class="nav-icon" data-lucide="rotate-ccw"></i> Refunds
+                    </a>
+                    <a th:href="@{/employees}" class="nav-link">
+                        <i class="nav-icon" data-lucide="user-plus"></i> Employees
+                    </a>
+                    <a th:href="@{/payroll}" class="nav-link">
+                        <i class="nav-icon" data-lucide="banknote"></i> Payroll
+                    </a>
+                    <a th:href="@{/payroll/payments}" class="nav-link">
+                        <i class="nav-icon" data-lucide="history"></i> Payment History
+                    </a>
+                </div>
+
+                <div class="nav-section">Operations</div>
+                <a th:href="@{/deliveries}" class="nav-link">
+                    <i class="nav-icon" data-lucide="truck"></i> Deliveries
+                </a>
+
+                <div sec:authorize="hasRole('ADMIN')">
+                    <div class="nav-section">Reports &amp; Admin</div>
+                    <a th:href="@{/reports/sales}" class="nav-link">
+                        <i class="nav-icon" data-lucide="bar-chart-3"></i> Reports
+                    </a>
+                    <a th:href="@{/admin/users}" class="nav-link">
+                        <i class="nav-icon" data-lucide="users"></i> User Management
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content"
+            th:classappend="${#authorization.expression('!isAuthenticated()') ? 'guest-layout' : ''}">
+            <!-- Top Bar (Guest) -->
+            <header class="topbar guest-navbar" sec:authorize="!isAuthenticated()">
+                <div class="logo">
+                    <a th:href="@{/}"
+                        style="font-weight:800; font-size:1.5rem; color:var(--primary); text-decoration:none;">
+                        Thusha Hardware</a>
+                </div>
+                <div class="nav-links d-flex gap-16 align-center">
+                    <a th:href="@{/}" class="nav-link-guest">Home</a>
+                    <a th:href="@{/catalog}" class="nav-link-guest">Browse Catalog</a>
+                    <a th:href="@{/login}" class="btn btn-primary btn-sm">Login</a>
+                </div>
+            </header>
+
+            <!-- Top Bar (Staff) -->
+            <header class="topbar" sec:authorize="isAuthenticated()">
+                <h1 class="page-title" layout:fragment="pageTitle">Dashboard</h1>
+                <div class="user-info">
+                    <span>Welcome, <span class="username" sec:authentication="name">User</span></span>
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+                    </form>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            <div class="content-area">
+                <div th:if="${param.logout}" class="alert alert-success">
+                    <i data-lucide="check-circle"
+                        style="width:18px; height:18px; vertical-align:middle; margin-right:8px;"></i> Logged out
+                    successfully.
+                </div>
+                <div th:if="${successMessage}" class="alert alert-success">
+                    <i data-lucide="check-circle" style="width:18px; height:18px;"></i> <span
+                        th:text="${successMessage}"></span>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-danger">
+                    <i data-lucide="x-circle" style="width:18px; height:18px;"></i> <span
+                        th:text="${errorMessage}"></span>
+                </div>
+
+                <!-- Content -->
+                <div layout:fragment="content"></div>
+            </div>
+        </main>
+    </div>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

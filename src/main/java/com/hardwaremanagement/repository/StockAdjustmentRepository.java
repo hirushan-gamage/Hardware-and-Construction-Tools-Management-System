@@ -1,0 +1,12 @@
+package com.hardwaremanagement.repository;
+
+import com.hardwaremanagement.model.StockAdjustment;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface StockAdjustmentRepository extends JpaRepository<StockAdjustment, Long> {
+    List<StockAdjustment> findByProductIdOrderByAdjustedAtDesc(Long productId);
+}

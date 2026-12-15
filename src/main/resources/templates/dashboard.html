@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head><title>Dashboard</title></head>
+<body>
+<div layout:fragment="pageTitle">Dashboard</div>
+<div layout:fragment="content">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i data-lucide="package"></i></div>
+            <div class="stat-info">
+                <h4>Total Products</h4>
+                <div class="stat-value" th:text="${totalProducts}">0</div>
+            </div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+            <div class="stat-info">
+                <h4>Low Stock</h4>
+                <div class="stat-value" th:text="${lowStockCount}">0</div>
+            </div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon"><i data-lucide="ban"></i></div>
+            <div class="stat-info">
+                <h4>Out of Stock</h4>
+                <div class="stat-value" th:text="${outOfStockCount}">0</div>
+            </div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon"><i data-lucide="banknote"></i></div>
+            <div class="stat-info">
+                <h4>Today's Revenue</h4>
+                <div class="stat-value">Rs. <span th:text="${#numbers.formatDecimal(todayRevenue, 1, 2)}">0.00</span></div>
+            </div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-icon"><i data-lucide="truck"></i></div>
+            <div class="stat-info">
+                <h4>Suppliers</h4>
+                <div class="stat-value" th:text="${totalSuppliersCount}">0</div>
+            </div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon"><i data-lucide="mailbox"></i></div>
+            <div class="stat-info">
+                <h4>Pending Deliveries</h4>
+                <div class="stat-value" th:text="${pendingDeliveriesCount}">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i data-lucide="clipboard-list"></i></div>
+            <div class="stat-info">
+                <h4>Pending Orders</h4>
+                <div class="stat-value" th:text="${pendingOrdersCount}">0</div>
+            </div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon"><i data-lucide="users"></i></div>
+            <div class="stat-info">
+                <h4>Active Employees</h4>
+                <div class="stat-value" th:text="${activeEmployeesCount}">0</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

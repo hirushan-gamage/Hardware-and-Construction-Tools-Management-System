@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Sales History</title>
+</head>
+
+<body>
+    <div layout:fragment="pageTitle">Sales History</div>
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3>Recent Sales</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Receipt #</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Staff</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="sale : ${sales}">
+                        <td th:text="${sale.receiptNumber}"></td>
+                        <td th:text="${#temporals.format(sale.saleDate, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td
+                            th:text="${sale.customerName != null && !sale.customerName.isEmpty() ? sale.customerName : (sale.customerEmail != null && !sale.customerEmail.isEmpty() ? sale.customerEmail : 'Walk-in')}">
+                        </td>
+                        <td th:text="${'Rs. ' + #numbers.formatDecimal(sale.totalAmount, 1, 2)}"></td>
+                        <td th:text="${sale.staffUsername}"></td>
+                        <td>
+                            <a th:href="@{/sales/{id}(id=${sale.id})}" class="btn btn-primary btn-sm">View</a>
+                            <a th:if="${!sale.hasDelivery()}" th:href="@{/deliveries/new/{saleId}(saleId=${sale.id})}"
+                                class="btn btn-info btn-sm">Create Delivery</a>
+                            <a th:if="${!hasRefunds[sale.id]}" th:href="@{/refunds/new/{saleId}(saleId=${sale.id})}"
+                                class="btn btn-danger btn-sm">Refund</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:replace="~{fragments/pagination :: pagination(page=${page}, url='/sales')}"></div>
+        </div>
+    </div>
+</body>
+
+</html>
