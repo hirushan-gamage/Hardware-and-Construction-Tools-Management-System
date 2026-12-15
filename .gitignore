@@ -31,3 +31,5 @@ logs/
 
 # Uploaded files and runtime data
 uploads/
+
+effective-pom.xml
