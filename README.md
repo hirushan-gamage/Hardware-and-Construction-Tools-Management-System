@@ -149,32 +149,23 @@ src/
 └── test/
 ```
 
+
 ## Screenshots
 
-Screenshots will be added to demonstrate the main application interfaces.
-
-Create a `docs/screenshots/` directory and add your actual screenshots using these filenames.
-
-| Interface            | Screenshot            |
-| -------------------- | --------------------- |
-| Login                | `login.png`           |
-| Dashboard            | `dashboard.png`       |
-| Product Catalogue    | `catalog.png`         |
-| Inventory Management | `inventory.png`       |
-| Point of Sale        | `pos.png`             |
-| Purchase Orders      | `purchase-orders.png` |
-| Delivery Management  | `deliveries.png`      |
-| Reports              | `reports.png`         |
-
-After adding the images, you can display them here:
-
-```markdown
+### Dashboard
 ![Dashboard](docs/screenshots/dashboard.png)
 
+### Product Catalogue
 ![Product Catalogue](docs/screenshots/catalog.png)
 
-![Point of Sale](docs/screenshots/pos.png)
-```
+### Inventory Management
+![Inventory Management](docs/screenshots/inventory.png)
+
+### Purchase Orders
+![Purchase Orders](docs/screenshots/purchase-orders.png)
+
+### Reports
+![Reports](docs/screenshots/reports.png)
 
 ## Installation and Setup
 
